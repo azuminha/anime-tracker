@@ -1,5 +1,4 @@
 package org.animetracker.events;
-import org.animetracker.events.AnimeEvent;
 
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -31,9 +30,5 @@ public class EventQueue {
 
     public int size() {
         return queue.size();
-    }
-
-    public BlockingQueue<AnimeEvent> getQueue() {
-        return this.queue;
     }
 }

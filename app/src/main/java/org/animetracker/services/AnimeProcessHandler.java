@@ -7,6 +7,7 @@ import java.util.TreeSet;
 
 import org.animetracker.events.AnimeEvent;
 import org.animetracker.events.EventQueue;
+import org.animetracker.events.AnimeEvent.Type;
 import org.animetracker.scanner.ProcessModel;
 import org.animetracker.scanner.ProcessScanner;
 
@@ -42,8 +43,6 @@ public class AnimeProcessHandler {
 
     public void handle() {
         try {
-            
-            System.out.println("Handling ..." + this.queue.getQueue());
             List<ProcessModel> processes = this.scanner.scan();
 
             List<AnimeEvent> startEvents = this.getAddEvents(processes);
@@ -100,7 +99,6 @@ public class AnimeProcessHandler {
 
     private void addEventsToQueue(List<AnimeEvent> events) {
         for(AnimeEvent e: events) {
-            System.out.println(e.getPath());
             queue.insert(e);
         }
     }

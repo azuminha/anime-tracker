@@ -24,6 +24,8 @@ dependencies {
 
     // This dependency is used by the application.
     implementation libs.guava
+    implementation 'com.graphql-java:graphql-java:25.0'
+    implementation 'com.google.code.gson:gson:2.14.0'
 }
 
 javafx {
@@ -46,4 +48,13 @@ application {
 tasks.named('test') {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
+    testLogging {
+        events "FAILED"
+        
+        // Show full stack traces for failed tests
+        exceptionFormat "full"
+        showExceptions true
+        showCauses true
+        showStackTraces true
+    }
 }
