@@ -14,6 +14,7 @@ import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TableView;
 import javafx.util.Duration;
 
@@ -27,6 +28,9 @@ public class MainController implements Initializable{
 
     @FXML
     private Label statusLabel;
+    
+    @FXML
+    private ProgressBar progressBar;
 
     String anime =  "Escaneando ...";
     private ScheduledService<Void> service;
@@ -48,7 +52,7 @@ public class MainController implements Initializable{
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        AnimeEventHandler eventHandler = new AnimeEventHandler(currentAnimeLabel);
+        AnimeEventHandler eventHandler = new AnimeEventHandler(currentAnimeLabel, progressBar);
         service = new ScheduledService<Void>() {
             @Override
             protected Task<Void> createTask() {

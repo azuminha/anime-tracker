@@ -116,7 +116,7 @@
             <Region HBox.hgrow="ALWAYS" />
 
             <Label text="Progress:" />
-            <ProgressBar progress="0.0" prefWidth="180" />
+            <ProgressBar fx:id="progressBar" progress="0.0" prefWidth="180" />
 
             <Separator orientation="VERTICAL" />
 

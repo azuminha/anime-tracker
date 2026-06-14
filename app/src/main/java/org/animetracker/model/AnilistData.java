@@ -1,5 +1,5 @@
 package org.animetracker.model;
-
+// TODO: TROCAR OS MODELS POR RECORDS
 public class AnilistData {
     public String name;
     public Integer id;

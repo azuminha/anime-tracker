@@ -1,9 +1,10 @@
 package org.animetracker.model;
 
-public class Anime {
-    public String animeName;
-    public int ID;
-    public int totalEpisodes;
-    public String MediaStatus;
-    public int currentEpisode;
-}
+public record Anime(
+    String animeName,
+    int anilistID,
+    int totalEpisodes,
+    String MediaStatus,
+    int currentEpisode,
+    String path
+) {}

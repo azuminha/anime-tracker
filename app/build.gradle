@@ -26,6 +26,9 @@ dependencies {
     implementation libs.guava
     implementation 'com.graphql-java:graphql-java:25.0'
     implementation 'com.google.code.gson:gson:2.14.0'
+    implementation("org.xerial:sqlite-jdbc:3.49.0.0")
+    implementation "org.hibernate.orm:hibernate-core:7.4.1.Final"
+    implementation 'org.hibernate.orm:hibernate-community-dialects:6.6.1.Final'
 }
 
 javafx {

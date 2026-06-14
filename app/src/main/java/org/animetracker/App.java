@@ -1,9 +1,16 @@
 package org.animetracker;
 
+import java.io.FileInputStream;
+import java.util.Properties;
+
 import org.animetracker.api.Anilist;
 import org.animetracker.api.ApiInterface;
+import org.animetracker.config.Settings;
+import org.animetracker.db.AnimeModel;
 import org.animetracker.services.AnimeProcessHandler;
 import org.animetracker.ui.MainWindow;
+import org.hibernate.cfg.Configuration;
+
 import javafx.application.Application;
 import javafx.stage.Stage;
 
@@ -26,6 +33,21 @@ public class App extends Application {
         Thread backgroundThread = new Thread(task);
         backgroundThread.setDaemon(true);
         backgroundThread.start();
+
+        //
+        try {
+            Properties props = new Properties();
+            props.load(new FileInputStream("/home/leo/Desktop/dev/anime_tracker/hibernate.properties"));
+            Configuration cfg = new Configuration();   
+            cfg.setProperties(props);
+            cfg.addAnnotatedClass(AnimeModel.class);
+
+            Settings.factory = cfg.buildSessionFactory();
+        } catch (Exception e) {
+            System.err.println("Erro ao iniciar o Hibernate: " + e.getMessage());
+            e.printStackTrace();
+        }
+        //
         
         new MainWindow().show(stage);
     }

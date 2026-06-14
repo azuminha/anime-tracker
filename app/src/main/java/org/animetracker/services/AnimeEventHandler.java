@@ -1,49 +1,112 @@
 package org.animetracker.services;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 
 import org.animetracker.api.Anilist;
 import org.animetracker.api.ApiInterface;
 import org.animetracker.config.Settings;
 import org.animetracker.events.AnimeEvent;
+import org.animetracker.events.AnimeEvent.Type;
 import org.animetracker.model.AnilistData;
 import org.animetracker.model.ExtractData;
 
 import javafx.application.Platform;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
 
 public class AnimeEventHandler {
-    int count = 0;
-    Label currentAnimeLabel;
-    private AnimeEventExtractor eventExtractor;
-
-    public AnimeEventHandler(Label currentAnimeLabel) {
-        this.eventExtractor = new AnimeEventExtractor();
-        this.currentAnimeLabel = currentAnimeLabel;
+    public class AnimeSync {
+        public AnimeEvent event;
+        public AnilistData apiData;
+        public LocalDateTime timestamp;
+        public boolean updated;
+        public AnimeSync(AnimeEvent event, AnilistData apiData, LocalDateTime timestamp, boolean updated) {
+            this.event = event;
+            this.apiData = apiData;
+            this.timestamp = timestamp;
+            this.updated = updated;
+        }
     }
 
-    private void handle_event(AnimeEvent animeEvent) {
+    int count = 0;
+    private Label currentAnimeLabel;
+    private ProgressBar progressBar;
+    private AnimeEventExtractor eventExtractor;
+    private Map<Long, AnimeSync> state;
+
+    public AnimeEventHandler(Label currentAnimeLabel, ProgressBar progressBar) {
+        this.eventExtractor = new AnimeEventExtractor();
+        this.currentAnimeLabel = currentAnimeLabel;
+        this.progressBar = progressBar;
+        this.state = new ConcurrentHashMap<Long, AnimeSync>();
+    }
+
+    private void handleAnimeState(AnimeEvent animeEvent) {
+        Long pid = animeEvent.getPid();
+        if (animeEvent.getType() == Type.STOPPED){
+            this.state.remove(pid);
+            return;
+        }
         ExtractData data = eventExtractor.extract(animeEvent);
         ApiInterface api = new Anilist();
         System.out.println("Searching ...");
         Optional<AnilistData> apiDataOpt = api.search(data.getName());
+
+        // TODO: ASK USER FOR ANILSIT ID
         if (apiDataOpt.isEmpty()) {
             System.out.printf("FAILED TO RETRIEVE API DATA FOR ANIME: %s\n", data.getName());
             return;
         }
 
+        LocalDateTime now = LocalDateTime.now();
         AnilistData apiData = apiDataOpt.get();
-        System.out.println(apiData);
+        if (!this.state.containsKey(pid)) 
+            this.state.put(pid, new AnimeSync(animeEvent, apiData, now, false));
 
         Platform.runLater(() -> {
             this.currentAnimeLabel.setText(apiData.name);
         });  
     }
 
+    private void updateState() {
+        LocalDateTime now = LocalDateTime.now();
+        float min = 1.0f;
+
+        for (Map.Entry<Long, AnimeSync> entry : this.state.entrySet()) {
+            Long pid = entry.getKey();
+            AnimeSync sync = entry.getValue();
+            Long seconds = Duration.between(sync.timestamp, now).toSeconds();
+            float progress = 1.0f * seconds / (sync.apiData.duration * 60);
+            System.out.printf("id: %d, progress: %.2f\n", pid, progress);
+            if (progress >= 0.05 && !sync.updated){
+                sync.updated = true;
+                // TODO: Update DB
+            }
+
+            min = Math.min(min, progress);
+        }
+        //this.state.forEach((id, sync) -> {
+        //    Long seconds = Duration.between(sync.timestamp(), now).toSeconds();
+        //    min = Math.min(min, 1.0f * seconds / (sync.apiData().duration * 60));
+        //    System.out.printf("id: %d, progress: %.2f\n", id, 1.0f * seconds / (sync.apiData().duration * 60));
+        //});
+
+        final float minUpdate = min + 0.1f;
+        Platform.runLater(() -> {
+            this.progressBar.setProgress(minUpdate);
+        });
+    }
+
     public void handle() {
         while (Settings.queue.size() > 0) {
             AnimeEvent animeEvent = Settings.queue.front();
-            this.handle_event(animeEvent);
+            this.handleAnimeState(animeEvent);
         }
+        this.updateState();
     }
 }
