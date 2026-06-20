@@ -26,12 +26,17 @@ public class AnimeEventHandler {
         public AnilistData apiData;
         public LocalDateTime timestamp;
         public boolean updated;
+        public String parentPath;
+        public int currentEpisode;
 
-        public AnimeSync(AnimeEvent event, AnilistData apiData, LocalDateTime timestamp, boolean updated) {
+        public AnimeSync(AnimeEvent event, AnilistData apiData, LocalDateTime timestamp, boolean updated,
+                String parentPath, int currentEpisode) {
             this.event = event;
             this.apiData = apiData;
             this.timestamp = timestamp;
             this.updated = updated;
+            this.parentPath = parentPath;
+            this.currentEpisode = currentEpisode;
         }
     }
 
@@ -68,7 +73,8 @@ public class AnimeEventHandler {
         LocalDateTime now = LocalDateTime.now();
         AnilistData apiData = apiDataOpt.get();
         if (!this.state.containsKey(pid))
-            this.state.put(pid, new AnimeSync(animeEvent, apiData, now, false));
+            this.state.put(pid,
+                    new AnimeSync(animeEvent, apiData, now, false, data.getParentPath(), data.getEpisode()));
 
         Platform.runLater(() -> {
             this.currentAnimeLabel.setText(apiData.name);
@@ -78,23 +84,24 @@ public class AnimeEventHandler {
     private void updateDB(AnimeSync sync) {
         AnimeRepository repository = new AnimeRepository();
         Anime anime = repository.findByAnilistId(sync.apiData.id);
-        String path = sync.event.getPath().orElse("nothing");
+
         if (anime == null) {
             Long uuid = repository.saveAnime(new Anime(
                     sync.apiData.name,
                     sync.apiData.id,
                     sync.apiData.episodes,
                     sync.apiData.status,
-                    0, // TODO: pegar currentEpisode
-                    path,
+                    sync.currentEpisode,
+                    sync.parentPath,
                     sync.apiData.status,
                     sync.apiData.season,
                     sync.apiData.duration));
             System.out.println("print saveAnime: " + uuid);
             return;
         }
-        // TODO: update episode se existir
-        System.out.println(anime);
+        if (anime.currentEpisode() < sync.currentEpisode) {
+            repository.updateEpisodeByAnilistId(anime.anilistID(), sync.currentEpisode);
+        }
     }
 
     private void updateState() {
