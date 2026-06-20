@@ -1,12 +1,10 @@
 package org.animetracker.scanner;
 
-import org.animetracker.scanner.ProcessModel.MediaPlayer;
-
 public class ProcessModel {
     public enum MediaPlayer {
         MPV("mpv"),
         VLC("vlc");
-        
+
         private final String value;
 
         MediaPlayer(String value) {
@@ -31,7 +29,6 @@ public class ProcessModel {
         this.commandLine = commandLine;
         this.path = path;
     }
-
 
     public MediaPlayer mediaPlayer() {
         return this.mediaPlayer;

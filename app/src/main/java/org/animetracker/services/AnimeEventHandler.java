@@ -5,14 +5,15 @@ import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
 
 import org.animetracker.api.Anilist;
 import org.animetracker.api.ApiInterface;
 import org.animetracker.config.Settings;
+import org.animetracker.db.AnimeRepository;
 import org.animetracker.events.AnimeEvent;
 import org.animetracker.events.AnimeEvent.Type;
 import org.animetracker.model.AnilistData;
+import org.animetracker.model.Anime;
 import org.animetracker.model.ExtractData;
 
 import javafx.application.Platform;
@@ -25,6 +26,7 @@ public class AnimeEventHandler {
         public AnilistData apiData;
         public LocalDateTime timestamp;
         public boolean updated;
+
         public AnimeSync(AnimeEvent event, AnilistData apiData, LocalDateTime timestamp, boolean updated) {
             this.event = event;
             this.apiData = apiData;
@@ -48,7 +50,7 @@ public class AnimeEventHandler {
 
     private void handleAnimeState(AnimeEvent animeEvent) {
         Long pid = animeEvent.getPid();
-        if (animeEvent.getType() == Type.STOPPED){
+        if (animeEvent.getType() == Type.STOPPED) {
             this.state.remove(pid);
             return;
         }
@@ -65,12 +67,34 @@ public class AnimeEventHandler {
 
         LocalDateTime now = LocalDateTime.now();
         AnilistData apiData = apiDataOpt.get();
-        if (!this.state.containsKey(pid)) 
+        if (!this.state.containsKey(pid))
             this.state.put(pid, new AnimeSync(animeEvent, apiData, now, false));
 
         Platform.runLater(() -> {
             this.currentAnimeLabel.setText(apiData.name);
-        });  
+        });
+    }
+
+    private void updateDB(AnimeSync sync) {
+        AnimeRepository repository = new AnimeRepository();
+        Anime anime = repository.findByAnilistId(sync.apiData.id);
+        String path = sync.event.getPath().orElse("nothing");
+        if (anime == null) {
+            Long uuid = repository.saveAnime(new Anime(
+                    sync.apiData.name,
+                    sync.apiData.id,
+                    sync.apiData.episodes,
+                    sync.apiData.status,
+                    0, // TODO: pegar currentEpisode
+                    path,
+                    sync.apiData.status,
+                    sync.apiData.season,
+                    sync.apiData.duration));
+            System.out.println("print saveAnime: " + uuid);
+            return;
+        }
+        // TODO: update episode se existir
+        System.out.println(anime);
     }
 
     private void updateState() {
@@ -78,25 +102,21 @@ public class AnimeEventHandler {
         float min = 1.0f;
 
         for (Map.Entry<Long, AnimeSync> entry : this.state.entrySet()) {
-            Long pid = entry.getKey();
+            // Long pid = entry.getKey();
             AnimeSync sync = entry.getValue();
             Long seconds = Duration.between(sync.timestamp, now).toSeconds();
             float progress = 1.0f * seconds / (sync.apiData.duration * 60);
-            System.out.printf("id: %d, progress: %.2f\n", pid, progress);
-            if (progress >= 0.05 && !sync.updated){
+            // System.out.printf("id: %d, progress: %.2f\n", pid, progress);
+            if (progress >= 0.00 && !sync.updated) {
                 sync.updated = true;
-                // TODO: Update DB
+                // Update DB
+                this.updateDB(sync);
             }
 
             min = Math.min(min, progress);
         }
-        //this.state.forEach((id, sync) -> {
-        //    Long seconds = Duration.between(sync.timestamp(), now).toSeconds();
-        //    min = Math.min(min, 1.0f * seconds / (sync.apiData().duration * 60));
-        //    System.out.printf("id: %d, progress: %.2f\n", id, 1.0f * seconds / (sync.apiData().duration * 60));
-        //});
 
-        final float minUpdate = min + 0.1f;
+        final float minUpdate = min;
         Platform.runLater(() -> {
             this.progressBar.setProgress(minUpdate);
         });

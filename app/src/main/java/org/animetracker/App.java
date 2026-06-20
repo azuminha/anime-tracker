@@ -24,7 +24,7 @@ public class App extends Application {
             @Override
             protected Void call() throws Exception {
                 AnimeProcessHandler handler = AnimeProcessHandler.getInstance();
-                while(true) {
+                while (true) {
                     handler.handle();
                     Thread.sleep(2000);
                 }
@@ -37,8 +37,9 @@ public class App extends Application {
         //
         try {
             Properties props = new Properties();
-            props.load(new FileInputStream("/home/leo/Desktop/dev/anime_tracker/hibernate.properties"));
-            Configuration cfg = new Configuration();   
+            // TODO: mudar forma de dar load no hibernate
+            props.load(new FileInputStream("/home/leo/Desktop/dev/anime-tracker/hibernate.properties"));
+            Configuration cfg = new Configuration();
             cfg.setProperties(props);
             cfg.addAnnotatedClass(AnimeModel.class);
 
@@ -48,7 +49,7 @@ public class App extends Application {
             e.printStackTrace();
         }
         //
-        
+
         new MainWindow().show(stage);
     }
 

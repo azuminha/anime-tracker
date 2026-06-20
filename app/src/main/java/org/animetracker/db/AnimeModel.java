@@ -17,15 +17,47 @@ public class AnimeModel {
     private int episodes;
     private int anilistId;
     private String path;
+    private String status;
+    private String season;
+    private Integer duration;
 
-    public AnimeModel() {}
+    public String getStatus() {
+        return status;
+    }
 
-    public AnimeModel(String name, int episodes, int currentEpisode, int anilistId, String path) {
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getSeason() {
+        return season;
+    }
+
+    public void setSeason(String season) {
+        this.season = season;
+    }
+
+    public Integer getDuration() {
+        return duration;
+    }
+
+    public void setDuration(Integer duration) {
+        this.duration = duration;
+    }
+
+    public AnimeModel() {
+    }
+
+    public AnimeModel(String name, int episodes, int currentEpisode, int anilistId, String path, String status,
+            String season, Integer duration) {
         this.name = name;
         this.episodes = episodes;
         this.anilistId = anilistId;
         this.path = path;
         this.currentEpisode = currentEpisode;
+        this.status = status;
+        this.season = season;
+        this.duration = duration;
     }
 
     public Long getUuid() {
@@ -76,5 +108,4 @@ public class AnimeModel {
         this.path = path;
     }
 
-    
 }

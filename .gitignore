@@ -10,3 +10,10 @@ build
 .vscode
 
 app/bin/*
+data/anime.db
+.project
+.classpath
+.settings/
+**/.project
+**/.classpath
+**/.settings/

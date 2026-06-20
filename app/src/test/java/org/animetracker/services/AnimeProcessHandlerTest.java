@@ -1,7 +1,6 @@
 package org.animetracker.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.List;
 import java.util.Optional;
@@ -51,12 +50,11 @@ public class AnimeProcessHandlerTest {
 
     private ProcessModel process(long pid, String path) {
         return new ProcessModel(
-            MediaPlayer.MPV,
-            pid,
-            "/usr/bin/mpv",
-            "/usr/bin/mpv " + path,
-            path
-        );
+                MediaPlayer.MPV,
+                pid,
+                "/usr/bin/mpv",
+                "/usr/bin/mpv " + path,
+                path);
     }
 
     private static class FakeProcessScanner extends ProcessScanner {
