@@ -35,12 +35,12 @@
                     <content>
                         <TableView fx:id="historyTable">
                             <columns>
-                                <TableColumn text="Anime" prefWidth="${historyTable.width * 0.30}" />
-                                <TableColumn text="Progress" prefWidth="${historyTable.width * 0.30}" />
-                                <TableColumn text="Score" prefWidth="${historyTable.width * 0.10}" />
-                                <TableColumn text="Type" prefWidth="${historyTable.width * 0.10}" />
-                                <TableColumn text="Season" prefWidth="${historyTable.width * 0.10}" />
-                                <TableColumn text="Last watched" prefWidth="${historyTable.width * 0.10}" />
+                                <TableColumn fx:id="animeCol" text="Anime" prefWidth="${historyTable.width * 0.30}" />
+                                <TableColumn fx:id="progressCol" text="Progress" prefWidth="${historyTable.width * 0.10}" />
+                                <TableColumn fx:id="scoreCol" text="Score" prefWidth="${historyTable.width * 0.10}" />
+                                <TableColumn fx:id="typeCol" text="Type" prefWidth="${historyTable.width * 0.10}" />
+                                <TableColumn fx:id="seasonCol" text="Season" prefWidth="${historyTable.width * 0.10}" />
+                                <TableColumn fx:id="lastWatchedCol" text="Last watched" prefWidth="${historyTable.width * 0.10}" />
                             </columns>
                         </TableView>
                     </content>

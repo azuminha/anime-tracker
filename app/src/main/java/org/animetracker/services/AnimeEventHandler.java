@@ -14,9 +14,11 @@ import org.animetracker.events.AnimeEvent;
 import org.animetracker.events.AnimeEvent.Type;
 import org.animetracker.model.AnilistData;
 import org.animetracker.model.Anime;
+import org.animetracker.model.AnimeEntry;
 import org.animetracker.model.ExtractData;
 
 import javafx.application.Platform;
+import javafx.collections.ObservableList;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 
@@ -45,6 +47,8 @@ public class AnimeEventHandler {
     private ProgressBar progressBar;
     private AnimeEventExtractor eventExtractor;
     private Map<Long, AnimeSync> state;
+
+    private ObservableList<AnimeEntry> historyTable;
 
     public AnimeEventHandler(Label currentAnimeLabel, ProgressBar progressBar) {
         this.eventExtractor = new AnimeEventExtractor();
@@ -81,6 +85,13 @@ public class AnimeEventHandler {
         });
     }
 
+    private AnimeEntry findEntry(int anilistId) {
+        return this.historyTable.stream()
+                .filter(e -> e.getAnilistId() == anilistId)
+                .findFirst()
+                .orElse(null);
+    }
+
     private void updateDB(AnimeSync sync) {
         AnimeRepository repository = new AnimeRepository();
         Anime anime = repository.findByAnilistId(sync.apiData.id);
@@ -97,10 +108,21 @@ public class AnimeEventHandler {
                     sync.apiData.season,
                     sync.apiData.duration));
             System.out.println("print saveAnime: " + uuid);
+            String progress = sync.currentEpisode + "/" + sync.apiData.episodes;
+            Platform.runLater(() -> {
+                this.historyTable.add(
+                        new AnimeEntry(sync.apiData.id, sync.apiData.name, progress, 0, "type", sync.apiData.season,
+                                "Last watched"));
+            });
             return;
         }
         if (anime.currentEpisode() < sync.currentEpisode) {
             repository.updateEpisodeByAnilistId(anime.anilistID(), sync.currentEpisode);
+            AnimeEntry animeEntry = this.findEntry(sync.apiData.id);
+            String progress = sync.currentEpisode + "/" + sync.apiData.episodes;
+            Platform.runLater(() -> {
+                animeEntry.setProgress(progress);
+            });
         }
     }
 
@@ -129,7 +151,8 @@ public class AnimeEventHandler {
         });
     }
 
-    public void handle() {
+    public void handle(ObservableList<AnimeEntry> ht) {
+        this.historyTable = ht;
         while (Settings.queue.size() > 0) {
             AnimeEvent animeEvent = Settings.queue.front();
             this.handleAnimeState(animeEvent);

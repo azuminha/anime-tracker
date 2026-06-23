@@ -1,5 +1,8 @@
 package org.animetracker.db;
 
+import java.util.Collections;
+import java.util.List;
+
 import org.animetracker.config.Settings;
 import org.animetracker.model.Anime;
 import org.hibernate.Session;
@@ -60,6 +63,18 @@ public class AnimeRepository {
         } catch (Exception e) {
             System.err.println("Erro ao buscar por AniList ID: " + e.getMessage());
             return null;
+        }
+    }
+
+    public List<Anime> getAll() {
+        String hql = "FROM AnimeModel";
+        try (Session session = factory.openSession()) {
+            List<AnimeModel> animes = session.createQuery(hql, AnimeModel.class).getResultList();
+            List<Anime> ret = animes.stream().map(anime -> AnimeRepository.mapModel(anime)).toList();
+            return ret;
+        } catch (Exception e) {
+            System.err.println("Erro ao buscar animes: " + e.getMessage());
+            return Collections.emptyList();
         }
     }
 
